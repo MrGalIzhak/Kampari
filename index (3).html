@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6d4bc3">
+  <title>החיובים שלי</title>
+  <style>
+    :root {
+      --purple: #7655c9;
+      --purple-dark: #50358f;
+      --lavender: #f1ecfb;
+      --ink: #302844;
+      --muted: #817991;
+      --line: #e9e3f1;
+      --surface: #fff;
+      --bg: #faf8fd;
+      --green: #23866a;
+      --shadow: 0 14px 40px rgba(65, 42, 105, .09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      background: radial-gradient(circle at 90% 0%, #f0e9ff 0, transparent 34%), var(--bg);
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    }
+    .wrap { width: min(960px, calc(100% - 32px)); margin: 0 auto; padding: 42px 0 64px; }
+    header { margin-bottom: 28px; }
+    .eyebrow { color: var(--purple); font-size: 13px; font-weight: 750; letter-spacing: .04em; }
+    h1 { margin: 8px 0 8px; font-size: clamp(28px, 5vw, 40px); letter-spacing: -.04em; }
+    .intro { color: var(--muted); margin: 0; line-height: 1.7; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
+      box-shadow: var(--shadow); padding: clamp(18px, 4vw, 30px); margin-bottom: 20px;
+    }
+    .upload {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; min-height: 220px; padding: 26px; border: 2px dashed #cbbce9;
+      border-radius: 18px; background: #fcfaff; transition: .2s ease; cursor: pointer;
+    }
+    .upload.drag { background: var(--lavender); border-color: var(--purple); transform: scale(1.005); }
+    .upload-icon {
+      width: 56px; height: 56px; display: grid; place-items: center; border-radius: 18px;
+      background: var(--lavender); color: var(--purple); margin-bottom: 14px;
+    }
+    .upload strong { font-size: 18px; }
+    .upload span { color: var(--muted); font-size: 14px; margin-top: 7px; }
+    .choose {
+      margin-top: 18px; background: var(--purple); color: white; padding: 11px 22px;
+      border-radius: 12px; font-weight: 700; box-shadow: 0 6px 16px #7655c933;
+    }
+    input[type=file] { display: none; }
+    .privacy { color: var(--muted); font-size: 12px; text-align: center; margin: 13px 0 0; }
+    .status { display: none; margin-top: 16px; padding: 12px 14px; background: #f5f1fc; border-radius: 12px; color: var(--purple-dark); font-size: 14px; }
+    .status.show { display: block; }
+    .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+    .stat { background: white; border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); }
+    .stat-label { color: var(--muted); font-size: 13px; }
+    .stat-value { font-size: clamp(22px, 4vw, 30px); font-weight: 800; margin-top: 7px; }
+    .stat-value.total { color: var(--purple-dark); }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    h2 { font-size: 19px; margin: 0; }
+    .count { color: var(--muted); font-size: 13px; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 490px; }
+    th { color: var(--muted); font-size: 12px; font-weight: 650; text-align: right; background: #faf8fd; }
+    th, td { padding: 14px 12px; border-bottom: 1px solid var(--line); }
+    td { font-size: 14px; }
+    td.amount { font-weight: 750; white-space: nowrap; }
+    .empty { padding: 34px 12px; text-align: center; color: var(--muted); line-height: 1.7; }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 15px 0 0; }
+    .actions { display: flex; gap: 8px; align-items: center; }
+    button { font: inherit; border: 0; cursor: pointer; }
+    .text-btn { background: #f2eef9; color: var(--purple-dark); padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 650; }
+    .danger { background: transparent; color: #9b708f; }
+    @media (max-width: 560px) {
+      .wrap { padding-top: 28px; }
+      .summary { gap: 10px; }
+      .stat { padding: 15px; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">ניהול הוצאות פשוט ונעים</div>
+      <h1>החיובים שלי <span aria-hidden="true">💜</span></h1>
+      <p class="intro">מעלים את פירוט האשראי, ורואים את החיובים ואת הסכום הכולל במקום אחד.</p>
+    </header>
+
+    <section class="panel" aria-label="העלאת קובץ">
+      <label class="upload" id="dropZone" for="pdfFile">
+        <div class="upload-icon" aria-hidden="true">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        </div>
+        <strong>מעלים כאן קובץ PDF</strong>
+        <span>אפשר לגרור את הקובץ לכאן או לבחור מהמכשיר</span>
+        <span class="choose">בחירת קובץ</span>
+      </label>
+      <input id="pdfFile" type="file" accept="application/pdf,.pdf">
+      <p class="privacy">הקובץ נקרא בדפדפן שלך בלבד ואינו נשלח לשרת.</p>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="results" hidden>
+      <div class="summary">
+        <div class="stat">
+          <div class="stat-label">מספר חיובים שזוהו</div>
+          <div class="stat-value" id="countValue">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">סה״כ חיובים שזוהו</div>
+          <div class="stat-value total" id="totalValue">₪0.00</div>
+        </div>
+      </div>
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <h2>פירוט החיובים</h2>
+            <div class="count" id="fileName"></div>
+          </div>
+          <div class="actions">
+            <button class="text-btn" id="exportBtn" type="button">ייצוא CSV</button>
+            <button class="text-btn danger" id="clearBtn" type="button">ניקוי</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>תאריך</th><th>תיאור מתוך הקובץ</th><th>סכום</th></tr></thead>
+            <tbody id="transactionsBody"><tr><td colspan="3" class="empty">עדיין לא הועלה קובץ.</td></tr></tbody>
+          </table>
+        </div>
+        <p class="hint">חשוב: בשלב הראשוני המערכת מזהה שורות לפי תאריך וסכום מתוך טקסט ה-PDF. כדאי להשוות לפירוט המקורי — מבנה הדוחות משתנה בין חברות אשראי, וקובץ סרוק כתמונה עשוי לא לאפשר חילוץ טקסט.</p>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const fileInput = document.getElementById('pdfFile');
+    const dropZone = document.getElementById('dropZone');
+    const statusBox = document.getElementById('status');
+    const results = document.getElementById('results');
+    const body = document.getElementById('transactionsBody');
+    let transactions = [];
+
+    function setStatus(message, show = true) {
+      statusBox.textContent = message;
+      statusBox.classList.toggle('show', show);
+    }
+
+    function normalizeText(value) {
+      return value.replace(/\u200f|\u200e|\u202a|\u202b|\u202c/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function amountFromLine(line) {
+      // Supports common Israeli statement formats: 123.45, 1,234.56, ₪123.45, and minus signs.
+      const matches = [...line.matchAll(/(?:₪\s*)?-?\s*\d{1,3}(?:,\d{3})*(?:\.\d{2})|(?:₪\s*)?-?\s*\d+(?:\.\d{2})/g)];
+      if (!matches.length) return null;
+      const raw = matches[matches.length - 1][0].replace(/[₪,\s]/g, '');
+      const value = Number(raw);
+      return Number.isFinite(value) ? value : null;
+    }
+
+    function dateFromLine(line) {
+      const m = line.match(/\b(\d{1,2}[./-]\d{1,2}(?:[./-]\d{2,4})?|\d{4}[./-]\d{1,2}[./-]\d{1,2})\b/);
+      return m ? m[1] : null;
+    }
+
+    function isLikelyHeaderOrTotal(line) {
+      return /סה.?כ|לתשלום|יתרת פתיחה|יתרת סגירה|מסגרת אשראי|פירוט חיובים|תאריך חיוב|סכום חיוב|עמוד \d+/i.test(line);
+    }
+
+    function parseTransactions(lines) {
+      const found = [];
+      const seen = new Set();
+      for (const rawLine of lines) {
+        const line = normalizeText(rawLine);
+        if (line.length < 5 || isLikelyHeaderOrTotal(line)) continue;
+        const date = dateFromLine(line);
+        const amount = amountFromLine(line);
+        if (!date || amount === null) continue;
+        const description = line
+          .replace(date, '')
+          .replace(/(?:₪\s*)?-?\s*\d{1,3}(?:,\d{3})*(?:\.\d{2})|(?:₪\s*)?-?\s*\d+(?:\.\d{2})/g, '')
+          .replace(/[|•·]/g, ' ')
+          .trim();
+        if (!description || description.length < 2) continue;
+        const key = `${date}|${description}|${amount}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        found.push({ date, description, amount });
+      }
+      return found;
+    }
+
+    async function readPdf(file) {
+      if (!file || file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+        setStatus('יש לבחור קובץ PDF.');
+        return;
+      }
+      setStatus('קורא את הקובץ ומחלץ ממנו טקסט…');
+      results.hidden = true;
+      transactions = [];
+      try {
+        const data = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data }).promise;
+        const lines = [];
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const content = await page.getTextContent();
+          const groups = new Map();
+          for (const item of content.items) {
+            if (!item.str || !item.str.trim()) continue;
+            const y = Math.round(item.transform[5] / 2) * 2;
+            if (!groups.has(y)) groups.set(y, []);
+            groups.get(y).push(item);
+          }
+          const pageLines = [...groups.entries()]
+            .sort((a, b) => b[0] - a[0])
+            .map(([, items]) => items.sort((a, b) => b.transform[4] - a.transform[4]).map(i => i.str).join(' '));
+          lines.push(...pageLines);
+        }
+        transactions = parseTransactions(lines);
+        document.getElementById('fileName').textContent = file.name;
+        renderTransactions();
+        results.hidden = false;
+        if (transactions.length) {
+          setStatus(`הקובץ נקרא בהצלחה. זוהו ${transactions.length} שורות שעשויות להיות חיובים.`, true);
+        } else {
+          setStatus('הקובץ נפתח, אבל לא זוהו שורות חיוב. ייתכן שה-PDF סרוק או שהמבנה שלו שונה. אפשר לנסות קובץ אחר.', true);
+        }
+      } catch (error) {
+        console.error(error);
+        setStatus('לא הצלחנו לקרוא את הקובץ. ודא שזה PDF תקין ונסה שוב.');
+      }
+    }
+
+    function formatMoney(value) {
+      return new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS' }).format(value);
+    }
+
+    function renderTransactions() {
+      document.getElementById('countValue').textContent = transactions.length;
+      document.getElementById('totalValue').textContent = formatMoney(transactions.reduce((sum, item) => sum + item.amount, 0));
+      body.innerHTML = '';
+      if (!transactions.length) {
+        body.innerHTML = '<tr><td colspan="3" class="empty">לא נמצאו חיובים להצגה.</td></tr>';
+        return;
+      }
+      for (const item of transactions) {
+        const tr = document.createElement('tr');
+        for (const value of [item.date, item.description, formatMoney(item.amount)]) {
+          const td = document.createElement('td');
+          td.textContent = value;
+          if (value === formatMoney(item.amount)) td.className = 'amount';
+          tr.appendChild(td);
+        }
+        body.appendChild(tr);
+      }
+    }
+
+    fileInput.addEventListener('change', event => readPdf(event.target.files[0]));
+    ['dragenter', 'dragover'].forEach(name => dropZone.addEventListener(name, event => {
+      event.preventDefault(); dropZone.classList.add('drag');
+    }));
+    ['dragleave', 'drop'].forEach(name => dropZone.addEventListener(name, event => {
+      event.preventDefault(); dropZone.classList.remove('drag');
+    }));
+    dropZone.addEventListener('drop', event => {
+      const file = event.dataTransfer.files[0];
+      if (file) readPdf(file);
+    });
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      transactions = [];
+      fileInput.value = '';
+      results.hidden = true;
+      setStatus('הנתונים נוקו. אפשר להעלות קובץ חדש.', true);
+    });
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const rows = [['תאריך', 'תיאור', 'סכום'], ...transactions.map(t => [t.date, t.description, t.amount])];
+      const csv = '\uFEFF' + rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = 'חיובי-אשראי.csv'; a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
